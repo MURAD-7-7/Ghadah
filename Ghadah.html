@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghadah</title>
+<style>
+:root{--bg:#0a1424;--card:#16305a;--card2:#1b3a6b;--teal:#2de0c8;--blue:#2aa7ff;--txt:#eaf3ff;--mut:#9db6d8;--red:#ff4d5e;--yel:#ffc94d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:460px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+header{background:linear-gradient(#1d4278,#16305a);border-radius:22px;padding:14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+header .mid{text-align:center}
+header h1{font-size:28px;letter-spacing:1px}header p{color:var(--mut);font-size:14px;margin-top:2px}
+.lang{justify-self:start;background:rgba(255,255,255,.1);color:var(--txt);border:0;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.pill{justify-self:end;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}.dot.on{background:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:14px 12px}
+.card h2{font-size:14px;text-align:center;line-height:1.5;min-height:42px}
+.card h3{font-size:15px;text-align:center;margin-bottom:8px}
+.gauge{position:relative;width:132px;height:132px;margin:2px auto 0}
+.gauge svg{width:100%;height:100%;display:block}
+.gauge .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6px}
+.ico{display:block;width:16px;height:16px;margin:8px auto 0;filter:drop-shadow(0 0 4px rgba(42,167,255,.4))}
+.ico.lung{filter:drop-shadow(0 0 6px rgba(45,224,200,.45))}
+.ico.heart{animation:beat 1.2s ease-in-out infinite;transform-origin:center}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.ico.heart{animation:none}}
+.gauge .v b{font-size:36px;line-height:1}.gauge .v small{font-size:12px;color:var(--mut);margin-top:4px;direction:ltr}
+.cv{position:relative}
+canvas{width:100%;display:block;border-radius:12px;background:#12284d}
+#ecg{height:100px}#ppg{height:170px}
+.st{margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.st div{display:flex;justify-content:space-between;gap:8px}
+.ok{color:var(--teal);font-weight:700}.warn{color:var(--yel);font-weight:700}.bad{color:var(--red);font-weight:700}.idle{color:var(--mut)}
+.ptt{text-align:center;color:var(--mut);font-size:14px;margin-top:10px;direction:ltr}
+.ptt b{color:var(--txt)}
+button.main{width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:#04202a;background:var(--teal);cursor:pointer}
+button.sec{width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:var(--txt);background:var(--card2);cursor:pointer;margin-top:10px}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;margin-bottom:16px;font-size:14px;color:var(--mut);line-height:1.6}
+.steps li{display:flex;gap:10px}.steps span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--card2);color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.status{margin-top:14px;text-align:center;font-size:14px;color:var(--mut);min-height:20px}
+.hint{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--mut);line-height:1.6;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0d1b33;border-top:1px solid rgba(255,255,255,.08);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+nav div{width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav button{background:none;border:0;color:var(--mut);padding:8px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+nav button.act{background:var(--card2);color:var(--teal)}
+.lights{display:flex;justify-content:space-around;margin:6px 0 10px}
+.lamp{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--mut);text-align:center;width:31%}
+.lamp i{width:36px;height:36px;border-radius:50%;opacity:.2;background:var(--c)}
+.lamp.on i{opacity:1;box-shadow:0 0 18px var(--c)}.lamp.on{color:var(--txt);font-weight:700}
+#lG{--c:#36d67a}#lY{--c:#ffc94d}#lR{--c:#ff4d5e}
+.prog{height:8px;background:#12284d;border-radius:6px;margin-top:12px;overflow:hidden}
+#progBar{height:100%;width:0;background:var(--teal);transition:width .25s linear}
+button:disabled{opacity:.4;cursor:default}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.rgrid b{font-size:26px;display:block}.rgrid small{color:var(--mut);font-size:12px}
+.rlab{margin-top:14px;text-align:center;font-size:13px;color:var(--mut)}
+.banner{margin-top:12px;border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:15px}
+.banner.ok{background:rgba(54,214,122,.15);color:#36d67a}.banner.warn{background:rgba(255,201,77,.15);color:var(--yel)}.banner.bad{background:rgba(255,77,94,.15);color:var(--red)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <button class="lang" id="lang">EN</button>
+ <div class="mid"><h1>Ghadah</h1><p data-i="sub"></p></div>
+ <div class="pill" id="pill"><span class="dot" id="dot"></span><span id="pillT"></span></div>
+</header>
+
+<section id="vHome" style="display:flex;flex-direction:column;gap:12px">
+ <div class="row">
+  <div class="card"><h2 data-i="bpm"></h2>
+   <div class="gauge"><svg viewBox="0 0 120 120"><path d="M25 95A50 50 0 1 1 95 95" fill="none" stroke="#12284d" stroke-width="12" stroke-linecap="round"/><path id="gB" d="M25 95A50 50 0 1 1 95 95" fill="none" stroke="#2aa7ff" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><div class="v"><b id="bpm">--</b><small>BPM</small></div></div><svg class="ico heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#2aa7ff"/><path d="M4.5 11.5h3.6l1.6-3.2 2.6 6.4 1.7-3.2h4.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="card"><h2 data-i="spo"></h2>
+   <div class="gauge"><svg viewBox="0 0 120 120"><path d="M25 95A50 50 0 1 1 95 95" fill="none" stroke="#12284d" stroke-width="12" stroke-linecap="round"/><path id="gS" d="M25 95A50 50 0 1 1 95 95" fill="none" stroke="#2de0c8" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><div class="v"><b id="spo">--</b><small>%</small></div></div><svg class="ico lung" viewBox="0 0 24 24"><path d="M9 7.5C6.5 7.5 4 11.5 3.4 16.3c-.3 2.6 1 3.7 2.8 3.7 1.8 0 2.8-1.1 2.8-2.8V9.5c0-1 0-1.5 0-2z" fill="#2de0c8"/><path d="M15 7.5c2.5 0 5 4 5.6 8.8.3 2.6-1 3.7-2.8 3.7-1.8 0-2.8-1.1-2.8-2.8V9.5c0-1 0-1.5 0-2z" fill="#2de0c8"/><path d="M12 3v8M12 11c-.9 1.4-1.8 2-3 2.2M12 11c.9 1.4 1.8 2 3 2.2" fill="none" stroke="#9ff5e8" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+ </div>
+ <div class="card"><h3 data-i="mTitle"></h3>
+  <button class="main" id="mBtn"></button>
+  <div class="prog hide" id="prog"><div id="progBar"></div></div>
+  <div class="status" id="mInfo"></div>
+  <div id="res" class="hide">
+   <div class="rlab" data-i="rAvg"></div>
+   <div class="rgrid"><div><b id="rB"></b><small>BPM</small></div><div><b id="rS"></b><small>SpO₂ %</small></div><div><b id="rP"></b><small>PTT ms</small></div></div>
+   <div class="banner" id="rBanner"></div>
+  </div>
+ </div>
+ <div class="card"><h3 data-i="ecg"></h3><canvas id="ecg"></canvas></div>
+ <div class="card"><h3 data-i="ppg"></h3><canvas id="ppg"></canvas>
+  <div class="st">
+   <div><span data-i="flow"></span><span id="flow" class="idle">--</span></div>
+  </div>
+  <div class="ptt">PTT = T2 − T(ECG-R) = <b id="ptt">--</b> ms</div>
+ </div>
+ <div class="card"><h3 data-i="lTitle"></h3>
+  <div class="lights">
+   <div class="lamp" id="lG"><i></i><span data-i="lG"></span></div>
+   <div class="lamp" id="lY"><i></i><span data-i="lY"></span></div>
+   <div class="lamp" id="lR"><i></i><span data-i="lR"></span></div>
+  </div>
+  <div class="status" id="lMsg" style="margin-top:0"></div>
+ </div>
+</section>
+
+<section id="vConn" class="hide">
+ <div class="card">
+  <h3 data-i="ctitle"></h3>
+  <ul class="steps">
+   <li><span>1</span><div data-i="s1"></div></li>
+   <li><span>2</span><div data-i="s2"></div></li>
+   <li><span>3</span><div data-i="s3"></div></li>
+  </ul>
+  <button class="main" id="conn"></button>
+  <button class="sec" id="demo"></button>
+  <div class="status" id="status"></div>
+  <div class="hint" data-i="hint"></div>
+ </div>
+</section>
+</div>
+
+<nav><div>
+ <button id="tHome" data-i="tHome"></button>
+ <button id="tConn" data-i="tConn"></button>
+</div></nav>
+
+<script>
+const SVC="6e400001-b5a3-f393-e0a9-e50e24dcca9e", TX="6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const T={
+ar:{mTitle:"قياس لمدة 60 ثانية",mStart:"ابدأ القياس",mCancel:"إلغاء القياس",mAgain:"قياس جديد",mNeed:"اتصل بالجهاز أولاً لبدء القياس",mRun:"جاري القياس... المتبقي ",mSec:" ثانية",rAvg:"متوسط القراءات خلال دقيقة",mErr:"القراءات غير كافية، ثبّت الحساسات وأعد القياس",lTitle:"تقييم الحالة",lG:"طبيعي",lY:"يحتاج متابعة",lR:"خطر محتمل",m_ok:"القراءات ضمن الحدود الطبيعية",m_warn:"يُنصح بمراجعة الطبيب",m_bad:"حالة خطرة — توجّه للطوارئ بأسرع وقت",m_none:"في انتظار القراءات",sub:"مراقبة المؤشرات الحيوية",bpm:"معدل ضربات القلب (BPM)",spo:"نسبة الأكسجين في الدم (SpO₂)",ecg:"موجة تخطيط القلب (ECG)",ppg:"موجة النبض (PPG)",flow:"قوة تدفق الدم:",state:"الحالة العامة:",
+tHome:"القراءات",tConn:"اتصال الجهاز",ctitle:"ربط الجهاز عبر البلوتوث",s1:"شغّل الجهاز وثبّت الحساسات على المريض.",s2:"فعّل البلوتوث في هاتفك.",s3:"اضغط اتصال واختر Ghadah من القائمة.",
+connect:"اتصال بالجهاز",disconnect:"قطع الاتصال",demo:"معاينة ببيانات تجريبية",demoStop:"إيقاف المعاينة",
+st_idle:"غير متصل",st_connecting:"جاري الاتصال...",st_ble:"متصل بـ ",st_demo:"وضع المعاينة (بيانات تجريبية)",st_lost:"انقطع الاتصال",st_err:"تعذر الاتصال: ",
+hint:"يعمل الاتصال على متصفح كروم في أندرويد أو الكمبيوتر.",nosup:"المتصفح لا يدعم Web Bluetooth. استخدم كروم على أندرويد أو الكمبيوتر.",
+wait:"في انتظار الاتصال بالجهاز",f_good:"ممتازة (وصول جيد للأطراف)",f_weak:"ضعيفة — أعد تثبيت الإصبع",f_low:"منخفضة",s_ok:"قراءة سليمة",s_warn:"تحتاج مراجعة",s_bad:"حالة خطر"},
+en:{mTitle:"60-second measurement",mStart:"Start measurement",mCancel:"Cancel measurement",mAgain:"New measurement",mNeed:"Connect the device first to start",mRun:"Measuring... remaining ",mSec:" s",rAvg:"Average over one minute",mErr:"Not enough readings. Re-attach the sensors and try again",lTitle:"Status assessment",lG:"Normal",lY:"Needs follow-up",lR:"Possible danger",m_ok:"Readings are within normal range",m_warn:"Medical review is recommended",m_bad:"Critical condition — go to emergency care as soon as possible",m_none:"Waiting for readings",sub:"Vital Signs Monitor",bpm:"Heart Rate (BPM)",spo:"Blood Oxygen (SpO₂)",ecg:"ECG Waveform",ppg:"Pulse Waveform (PPG)",flow:"Blood flow strength:",state:"Overall status:",
+tHome:"Readings",tConn:"Device",ctitle:"Connect via Bluetooth",s1:"Power on the device and attach the sensors to the patient.",s2:"Turn on Bluetooth on your phone.",s3:"Tap Connect and choose Ghadah from the list.",
+connect:"Connect to device",disconnect:"Disconnect",demo:"Preview with sample data",demoStop:"Stop preview",
+st_idle:"Not connected",st_connecting:"Connecting...",st_ble:"Connected to ",st_demo:"Preview mode (sample data)",st_lost:"Connection lost",st_err:"Connection failed: ",
+hint:"Connection works in Chrome on Android or desktop.",nosup:"This browser does not support Web Bluetooth. Use Chrome on Android or desktop.",
+wait:"Waiting for device connection",f_good:"Excellent (good peripheral perfusion)",f_weak:"Weak — re-attach the finger sensor",f_low:"Low",s_ok:"Normal reading",s_warn:"Needs review",s_bad:"Critical"}};
+const $=id=>document.getElementById(id);
+let lang=(()=>{try{return localStorage.getItem("lang")||"ar"}catch(e){return "ar"}})();
+let mode="idle",devName="",errMsg="",flowK=null,stK=null,hasData=false;
+const N=500,ecgBuf=[],ppgBuf=[];let dev=null,demoTimer=null,rbuf="";
+const t=k=>T[lang][k];
+
+function render(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $("lang").textContent=lang==="ar"?"EN":"عربي";
+  let s=t("st_"+mode);if(mode==="ble")s+=devName;if(mode==="err")s+=errMsg;
+  $("status").textContent=s;$("pillT").textContent=t("st_"+(mode==="ble"||mode==="demo"?(mode):mode==="connecting"?"connecting":"idle"));
+  $("dot").classList.toggle("on",mode==="ble"||mode==="demo");
+  const on=mode==="ble"||mode==="demo";
+  $("conn").textContent=t(mode==="ble"?"disconnect":"connect");
+  $("demo").textContent=t(mode==="demo"?"demoStop":"demo");
+  setLevels();
+}
+function classify(b,sp,p){let f="good",st="ok";
+  if(sp<95||p>400||p<100||b>110||b<50){f="weak";st="warn";}
+  if(sp<90||b>130||b<45){f="low";st="bad";}return{f,st};}
+function setLevels(){
+  const f=$("flow");
+  if(!flowK){f.textContent="--";f.className="idle";}
+  else{f.textContent=t("f_"+flowK);f.className={good:"ok",weak:"warn",low:"bad"}[flowK];}
+  $("lG").classList.toggle("on",stK==="ok");$("lY").classList.toggle("on",stK==="warn");$("lR").classList.toggle("on",stK==="bad");
+  $("lMsg").textContent=t(stK?"m_"+stK:"m_none");
+  renderMeasure();
+}
+let meas=null,result=null,mTimer=null;const DUR=60000;
+function renderMeasure(){
+  const on=mode==="ble"||mode==="demo";
+  if(meas&&!on)cancelMeas();
+  $("mBtn").textContent=t(meas?"mCancel":result?"mAgain":"mStart");
+  $("mBtn").disabled=!on&&!meas;
+  $("prog").classList.toggle("hide",!meas);
+  const info=$("mInfo");
+  if(meas){info.textContent=t("mRun")+Math.max(0,Math.ceil((DUR-(Date.now()-meas.t0))/1000))+t("mSec");}
+  else if(result&&result.err){info.textContent=t("mErr");}
+  else info.textContent=on?"":t("mNeed");
+  const show=result&&!result.err&&!meas;
+  $("res").classList.toggle("hide",!show);
+  if(show){$("rB").textContent=result.b;$("rS").textContent=result.s;$("rP").textContent=result.p;
+    $("rBanner").className="banner "+result.st;$("rBanner").textContent=t("m_"+result.st);}
+}
+function startMeas(){result=null;meas={t0:Date.now(),s:[]};$("progBar").style.width="0";
+  clearInterval(mTimer);mTimer=setInterval(()=>{const e=Date.now()-meas.t0;$("progBar").style.width=Math.min(100,e/DUR*100)+"%";
+    if(e>=DUR)finishMeas();else renderMeasure();},250);renderMeasure();}
+function cancelMeas(){clearInterval(mTimer);meas=null;}
+function finishMeas(){clearInterval(mTimer);const a=meas.s;meas=null;
+  if(a.length<3){result={err:true};}
+  else{const m=i=>Math.round(a.reduce((x,r)=>x+r[i],0)/a.length);
+    const b=m(0),sp=m(1),p=m(2);let st=classify(b,sp,p).st;
+    if(Math.min(...a.map(r=>r[1]))<90)st="bad";result={b,s:sp,p,st};}
+  renderMeasure();}
+function setGauge(el,v,mn,mx){const p=Math.max(0,Math.min(1,(v-mn)/(mx-mn)));el.setAttribute("stroke-dasharray",(p*75)+" 100");}
+function update(bpm,spo,ptt){
+  hasData=true;$("bpm").textContent=bpm;$("spo").textContent=spo;$("ptt").textContent=ptt;
+  setGauge($("gB"),bpm,30,180);setGauge($("gS"),spo,70,100);
+  if(meas)meas.s.push([bpm,spo,ptt]);
+  const c=classify(bpm,spo,ptt);flowK=c.f;stK=c.st;
+  setLevels();
+}
+function reset(){hasData=false;result=null;ecgBuf.length=0;ppgBuf.length=0;flowK=stK=null;
+  ["bpm","spo","ptt"].forEach(i=>$(i).textContent="--");setGauge($("gB"),0,0,1);setGauge($("gS"),0,0,1);setLevels();}
+function push(b,v){if(!isNaN(v)){b.push(v);if(b.length>N)b.shift();}}
+function parse(l){const p=l.trim().split(",");
+  if(p[0]==="V"&&p.length>=4)update(+p[1],+p[2],+p[3]);
+  else if(p[0]==="E")p.slice(1).forEach(x=>push(ecgBuf,+x));
+  else if(p[0]==="P")p.slice(1).forEach(x=>push(ppgBuf,+x));}
+
+function draw(cv,buf,color,mark){
+  const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
+  const c=cv.getContext("2d");c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+  c.strokeStyle="rgba(120,160,220,.15)";c.lineWidth=1;
+  for(let x=0;x<=w;x+=w/16){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+  for(let y=0;y<=h;y+=h/6){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  if(buf.length<2){c.fillStyle="#9db6d8";c.font="13px sans-serif";c.textAlign="center";c.fillText(t("wait"),w/2,h/2+4);return;}
+  let mn=Math.min(...buf),mx=Math.max(...buf);if(mx-mn<1)mx=mn+1;
+  c.strokeStyle=color;c.lineWidth=2;c.lineJoin="round";c.beginPath();
+  buf.forEach((v,i)=>{const x=i/(N-1)*w,y=h-8-(v-mn)/(mx-mn)*(h-16);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+  if(mark){let pi=0;for(let i=1;i<buf.length;i++)if(buf[i]>buf[pi])pi=i;
+    const x=pi/(N-1)*w;c.strokeStyle="#fff";c.setLineDash([4,4]);c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();c.setLineDash([]);
+    c.fillStyle="#fff";c.font="12px sans-serif";c.textAlign="start";c.fillText("T2",Math.min(x+4,w-22),14);}
+}
+(function loop(){draw($("ecg"),ecgBuf,"#2de0c8");draw($("ppg"),ppgBuf,"#4fe8d2",true);requestAnimationFrame(loop);})();
+
+function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}}
+function go(v){location.hash=v==="conn"?"conn":"home";}
+function route(){const c=location.hash==="#conn";
+  $("vHome").classList.toggle("hide",c);$("vConn").classList.toggle("hide",!c);
+  $("tHome").classList.toggle("act",!c);$("tConn").classList.toggle("act",c);}
+window.addEventListener("hashchange",route);
+
+async function connect(){
+  if(!navigator.bluetooth){mode="err";errMsg=t("nosup");render();return;}
+  try{
+    stopDemo();reset();
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:"Ghadah"}],optionalServices:[SVC]});
+    dev.addEventListener("gattserverdisconnected",()=>{mode="lost";render();});
+    mode="connecting";render();
+    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(SVC),ch=await svc.getCharacteristic(TX);
+    const dec=new TextDecoder();rbuf="";
+    ch.addEventListener("characteristicvaluechanged",e=>{rbuf+=dec.decode(e.target.value);let i;
+      while((i=rbuf.indexOf("\n"))>=0){parse(rbuf.slice(0,i));rbuf=rbuf.slice(i+1);}});
+    await ch.startNotifications();
+    devName=dev.name||"Ghadah";mode="ble";render();go("home");
+  }catch(e){mode="err";errMsg=e.message;render();}
+}
+$("conn").onclick=()=>{if(mode==="ble"&&dev&&dev.gatt.connected){dev.gatt.disconnect();}else connect();};
+$("demo").onclick=()=>{
+  if(mode==="demo"){stopDemo();mode="idle";reset();render();return;}
+  if(dev&&dev.gatt.connected)dev.gatt.disconnect();
+  reset();let n=0;mode="demo";render();go("home");
+  demoTimer=setInterval(()=>{
+    for(let k=0;k<5;k++){n++;const ph=(n%62)/62;
+      push(ecgBuf,Math.exp(-Math.pow((ph-.3)*40,2))*100+Math.exp(-Math.pow((ph-.55)*9,2))*18+Math.random()*2);
+      push(ppgBuf,Math.sin(ph*Math.PI*2)*30+Math.sin(ph*Math.PI*4)*10);}
+    if(n%60<5)update(72+Math.round(Math.random()*4-2),97+Math.round(Math.random()),245+Math.round(Math.random()*10-5));
+  },20);
+};
+$("mBtn").onclick=()=>{if(meas)cancelMeas(),renderMeasure();else startMeas();};
+$("tHome").onclick=()=>go("home");$("tConn").onclick=()=>go("conn");$("pill").onclick=()=>go("conn");
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lang",lang)}catch(e){}render();};
+reset();render();route();
+</script>
+</body>
+</html>
